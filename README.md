@@ -14,6 +14,37 @@ self-hosted web dashboard, and a JSON status API.
 - Exposes live status at `GET /api/status`
 - Updates firmware and dashboard assets over local WiFi
 
+## Getting started
+
+Replace `<os>` with `mac` or `windows`. Plug the board in over USB, then:
+
+1. Install tooling:
+
+```bash
+make on-<os>-install
+```
+
+2. Build firmware and sync the dashboard assets:
+
+```bash
+make on-<os>-build
+```
+
+3. Flash LittleFS + firmware to the board:
+
+```bash
+make on-<os>-deploy
+```
+
+4. On your phone, open WiFi settings and join **PerfectPark-Setup**.
+5. Enter your home WiFi credentials in the captive portal and save. If the
+   portal does not open automatically, visit `http://192.168.4.1/`.
+6. Press the **reset** button on the device so the web server can start.
+7. Open the dashboard at [http://perfectpark.local](http://perfectpark.local).
+
+If mDNS does not resolve, use the IP shown on the display or in the serial
+monitor (`make on-<os>-serial`).
+
 ## Hardware
 
 See the full **[wiring diagram](docs/wiring.md)** for pin connections, voltage
@@ -60,75 +91,6 @@ PerfectPark/
 ├── firmware-esp-idf/   # future ESP-IDF port
 ├── web/                # dashboard source files
 └── scripts/sync-web.sh # copy web/ -> firmware-arduino/data/
-```
-
-## Firmware setup
-
-1. Install [PlatformIO](https://platformio.org/)
-2. Sync the web assets:
-
-```bash
-./scripts/sync-web.sh
-```
-
-3. Build and upload from `firmware-arduino/`:
-
-```bash
-cd firmware-arduino
-pio run -t uploadfs
-pio run -t upload
-pio device monitor
-```
-
-4. On first boot, follow the instructions shown on the built-in display:
-   - Open WiFi settings on your phone.
-   - Join `PerfectPark-Setup`.
-   - Enter your home network credentials in the captive portal. If it does not
-     open automatically, visit `http://192.168.4.1/`.
-5. After connection, the display and Serial Monitor show the device IP. Visit
-   `http://<device-ip>/`.
-
-## OTA updates
-
-OTA is available after the first USB deployment. The default hostname is
-`perfectpark.local`; use the device IP if mDNS is unavailable.
-
-To update both the LittleFS dashboard and firmware from PlatformIO:
-
-```bash
-make on-esp32-ota ESP32_HOST=perfectpark.local
-```
-
-For the 2-spot environment:
-
-```bash
-make on-esp32-ota ESP32_ENV=esp32-s3-devkitc-1-2spots
-```
-
-The target uploads LittleFS first, waits for the ESP32 to restart, and then
-uploads firmware. Override `OTA_REBOOT_WAIT` if the device takes longer than
-eight seconds to reconnect.
-
-You can also upload images from the **OTA Updates** panel in the dashboard.
-Build the selected environment and its filesystem image first:
-
-```bash
-cd firmware-arduino
-pio run -e esp32-s3-devkitc-1
-pio run -e esp32-s3-devkitc-1 -t buildfs
-```
-
-Then select:
-
-- `.pio/build/esp32-s3-devkitc-1/firmware.bin` for firmware
-- `.pio/build/esp32-s3-devkitc-1/littlefs.bin` for dashboard assets
-
-OTA has no password and is intended only for a trusted private LAN. Anyone who
-can reach the device can replace its software. If an update fails or the device
-does not boot, reconnect it over USB and run the normal deploy target:
-
-```bash
-make on-esp32-deploy UPLOAD_PORT=/dev/cu.usbmodem...
 ```
 
 ## OTA updates
