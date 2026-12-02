@@ -7,6 +7,8 @@ self-hosted web dashboard, and a JSON status API.
 **Hub page:** [wildideazone.com/projects/perfectpark](https://www.wildideazone.com/projects/perfectpark)  
 **Part of:** [Wild Idea Zone](https://www.wildideazone.com/)
 
+The guide uses **Grok Build** (the AI coding app formerly named **Cursor**).
+
 ## Features
 
 - Multiple parking spots (default: 3, configurable)

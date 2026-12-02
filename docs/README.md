@@ -1,6 +1,6 @@
 # PerfectPark Documentation
 
-- [AI teaching guide](https://perfectpark.wildideazone.com/) (also in-repo at [`guide/`](../guide/))
+- [AI teaching guide](https://perfectpark.wildideazone.com/) (also in-repo at [`guide/`](../guide/)) — uses **Grok Build** (formerly Cursor)
 - [Wiring diagram](wiring.md)
 - [Shopping list](shopping-list.md)
 

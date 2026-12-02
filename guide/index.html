@@ -6,13 +6,13 @@
     <title>PerfectPark — Build with AI</title>
     <meta
       name="description"
-      content="A dad-friendly guide to using Cursor AI to build PerfectPark, an ESP32 garage parking monitor, on Windows or Mac."
+      content="A dad-friendly guide to using Grok Build (formerly Cursor) to build PerfectPark, an ESP32 garage parking monitor, on Windows or Mac."
     />
     <meta property="og:site_name" content="Wild Idea Zone" />
     <meta property="og:title" content="PerfectPark — Build with AI" />
     <meta
       property="og:description"
-      content="Learn which prompts to use to build PerfectPark from scratch and add new features with Cursor on Windows or Mac."
+      content="Learn which prompts to use to build PerfectPark from scratch and add new features with Grok Build on Windows or Mac."
     />
     <link rel="icon" href="./wild-idea-zone.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,7 +45,7 @@
           <p class="eyebrow">Wild Idea Zone teaching build</p>
           <h1>PerfectPark</h1>
           <p class="hero-lead">
-            Use AI in Cursor to build a garage parking monitor — sensors, firmware, and a live
+            Use AI in <strong>Grok Build</strong> (formerly Cursor) to build a garage parking monitor — sensors, firmware, and a live
             dashboard — then keep adding features with clear prompts. Works on Windows and Mac.
           </p>
           <div class="hero-actions">
@@ -61,7 +61,7 @@
           <ol>
             <li><a href="#welcome">Welcome</a></li>
             <li><a href="#setup">Setup</a></li>
-            <li><a href="#cursor">Cursor basics</a></li>
+            <li><a href="#grok-build">Grok Build basics</a></li>
             <li><a href="#prompts">Prompt patterns</a></li>
             <li><a href="#rebuild">Rebuild stages</a></li>
             <li><a href="#features">Add a feature</a></li>
@@ -76,7 +76,12 @@
               PerfectPark is a real project: an ESP32-S3 watches ultrasonic sensors and serves a
               phone-friendly parking dashboard on your home Wi‑Fi.
             </p>
-            <p>This page teaches you how to use <strong>Cursor</strong> (an AI coding app) to:</p>
+            <div class="callout callout-amber">
+              <strong>Name change:</strong> The app used to be called <strong>Cursor</strong>. It is now
+              <strong>Grok Build</strong>. Same kind of AI coding editor — if you see “Cursor” in older
+              screenshots or articles, that is this app.
+            </div>
+            <p>This page teaches you how to use <strong>Grok Build</strong> (an AI coding app) to:</p>
             <ul>
               <li>Understand the project pieces without memorizing every file</li>
               <li>Rebuild something like PerfectPark from scratch with staged prompts</li>
@@ -106,16 +111,18 @@
               Use the Windows / Mac switch at the top. Commands below follow that choice.
             </p>
 
-            <h3>1. Install Cursor</h3>
+            <h3>1. Install Grok Build</h3>
             <p>
-              Download Cursor from
-              <a href="https://cursor.com/download">cursor.com/download</a>, install it, and sign in.
+              Download the desktop app from
+              <a href="https://cursor.com/download">cursor.com/download</a>
+              (still the official download page after the rename), install it, and sign in.
+              The app may still show some “Cursor” branding during the transition — that is normal.
               Open a new Agent chat when you are ready to build.
             </p>
 
             <h3>2. Get the PerfectPark folder</h3>
             <p>
-              In Cursor: <strong>File → Open Folder</strong> and open the PerfectPark repo (clone it
+              In Grok Build: <strong>File → Open Folder</strong> and open the PerfectPark repo (clone it
               from GitHub first if you do not have it yet).
             </p>
             <div class="os-block" data-os="windows">
@@ -232,8 +239,8 @@ make on-mac-serial UPLOAD_PORT=/dev/cu.usbmodem101</pre>
             <p>Then open <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> in your browser.</p>
           </section>
 
-          <section class="guide-section" id="cursor">
-            <h2>Cursor basics</h2>
+          <section class="guide-section" id="grok-build">
+            <h2>Grok Build basics</h2>
             <p class="section-lead">Same ideas on Windows and Mac — only the terminal commands differ.</p>
             <ul>
               <li>
@@ -261,7 +268,7 @@ make on-mac-serial UPLOAD_PORT=/dev/cu.usbmodem101</pre>
               </li>
             </ul>
             <div class="note">
-              Other chat AIs can help brainstorm, but this guide assumes Cursor because it can see
+              Other chat AIs can help brainstorm, but this guide assumes Grok Build because it can see
               and edit your project files.
             </div>
           </section>
@@ -320,7 +327,7 @@ Success looks like:
               </div>
               <div class="prompt">
                 <div class="prompt-head">
-                  <span>Copy into Cursor Agent</span>
+                  <span>Copy into Grok Build Agent</span>
                   <button type="button" class="copy-btn" data-copy-target="#prompt-stage-1">Copy</button>
                 </div>
                 <pre id="prompt-stage-1">Create a PlatformIO ESP32-S3 project called PerfectPark for a garage parking monitor.
@@ -334,14 +341,14 @@ Layout:
 
 Do not add cloud services. Keep the first version simple and buildable.</pre>
               </div>
-              <p><strong>How you know it worked:</strong> the folders exist and the project opens cleanly in Cursor.</p>
+              <p><strong>How you know it worked:</strong> the folders exist and the project opens cleanly in Grok Build.</p>
             </article>
 
             <article class="stage">
               <h3>Stage 2 — Sensors and distance logic</h3>
               <div class="prompt">
                 <div class="prompt-head">
-                  <span>Copy into Cursor Agent</span>
+                  <span>Copy into Grok Build Agent</span>
                   <button type="button" class="copy-btn" data-copy-target="#prompt-stage-2">Copy</button>
                 </div>
                 <pre id="prompt-stage-2">Add HC-SR04 ultrasonic support for multiple parking spots (default 3).
@@ -364,7 +371,7 @@ Use a voltage divider on each Echo pin (5 V sensor into 3.3 V ESP32). Put pin ma
               <h3>Stage 3 — JSON status API</h3>
               <div class="prompt">
                 <div class="prompt-head">
-                  <span>Copy into Cursor Agent</span>
+                  <span>Copy into Grok Build Agent</span>
                   <button type="button" class="copy-btn" data-copy-target="#prompt-stage-3">Copy</button>
                 </div>
                 <pre id="prompt-stage-3">Add a local web server on the ESP32 that serves GET /api/status as JSON.
@@ -379,7 +386,7 @@ Keep the API readable and stable so a browser dashboard can poll it every couple
               <h3>Stage 4 — Dashboard UI</h3>
               <div class="prompt">
                 <div class="prompt-head">
-                  <span>Copy into Cursor Agent</span>
+                  <span>Copy into Grok Build Agent</span>
                   <button type="button" class="copy-btn" data-copy-target="#prompt-stage-4">Copy</button>
                 </div>
                 <pre id="prompt-stage-4">Build a mobile-friendly dashboard in web/ that polls /api/status every 2 seconds.
@@ -393,7 +400,7 @@ Show connection status, occupied/available counts, and a card per parking spot w
               <h3>Stage 5 — Wi‑Fi setup</h3>
               <div class="prompt">
                 <div class="prompt-head">
-                  <span>Copy into Cursor Agent</span>
+                  <span>Copy into Grok Build Agent</span>
                   <button type="button" class="copy-btn" data-copy-target="#prompt-stage-5">Copy</button>
                 </div>
                 <pre id="prompt-stage-5">Add first-boot Wi-Fi setup with a captive portal named PerfectPark-Setup. After joining home Wi-Fi, show the dashboard URL on the built-in display when possible, and support http://perfectpark.local via mDNS.
@@ -409,7 +416,7 @@ If the portal binds port 80 in a way that blocks the main web server, reboot onc
               <h3>Stage 6 — Optional OTA updates</h3>
               <div class="prompt">
                 <div class="prompt-head">
-                  <span>Copy into Cursor Agent</span>
+                  <span>Copy into Grok Build Agent</span>
                   <button type="button" class="copy-btn" data-copy-target="#prompt-stage-6">Copy</button>
                 </div>
                 <pre id="prompt-stage-6">Add LAN-only OTA so I can upload firmware.bin and littlefs.bin from the dashboard on a trusted home network. No password for v1, but show a clear warning in the UI. Document the make on-esp32-ota flow for Windows and Mac users.</pre>
@@ -498,7 +505,7 @@ If the portal binds port 80 in a way that blocks the main web server, reboot onc
             <ol>
               <li>Copy the full error from the terminal or serial monitor.</li>
               <li>
-                Paste it into Cursor with:
+                Paste it into Grok Build with:
                 <em>“This failed. Fix the smallest thing possible. Do not rewrite the whole project.”</em>
               </li>
               <li>Rebuild. If it still fails, start a fresh chat and include the error again.</li>
