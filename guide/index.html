@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PerfectPark — Build with AI</title>
+    <meta
+      name="description"
+      content="A dad-friendly guide to using Cursor AI to build PerfectPark, an ESP32 garage parking monitor, on Windows or Mac."
+    />
+    <meta property="og:site_name" content="Wild Idea Zone" />
+    <meta property="og:title" content="PerfectPark — Build with AI" />
+    <meta
+      property="og:description"
+      content="Learn which prompts to use to build PerfectPark from scratch and add new features with Cursor on Windows or Mac."
+    />
+    <link rel="icon" href="./wild-idea-zone.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <div class="brand">
+          <a class="wiz-home" href="https://www.wildideazone.com/" title="Wild Idea Zone: more projects">
+            <img src="./wild-idea-zone.svg" alt="Wild Idea Zone" width="28" height="28" />
+          </a>
+          <a href="#welcome">PerfectPark Guide</a>
+        </div>
+        <div class="os-switch" role="group" aria-label="Choose your computer">
+          <button type="button" data-os="windows" aria-pressed="false">Windows</button>
+          <button type="button" data-os="mac" aria-pressed="false">Mac</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow">Wild Idea Zone teaching build</p>
+          <h1>PerfectPark</h1>
+          <p class="hero-lead">
+            Use AI in Cursor to build a garage parking monitor — sensors, firmware, and a live
+            dashboard — then keep adding features with clear prompts. Works on Windows and Mac.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#setup">Start with setup</a>
+            <a class="btn btn-ghost" href="#rebuild">Jump to rebuild prompts</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell layout">
+        <nav class="side-nav" aria-label="Guide sections">
+          <h2>Follow along</h2>
+          <ol>
+            <li><a href="#welcome">Welcome</a></li>
+            <li><a href="#setup">Setup</a></li>
+            <li><a href="#cursor">Cursor basics</a></li>
+            <li><a href="#prompts">Prompt patterns</a></li>
+            <li><a href="#rebuild">Rebuild stages</a></li>
+            <li><a href="#features">Add a feature</a></li>
+            <li><a href="#broken">When it’s broken</a></li>
+          </ol>
+        </nav>
+
+        <div class="content">
+          <section class="guide-section" id="welcome">
+            <h2>Welcome</h2>
+            <p class="section-lead">
+              PerfectPark is a real project: an ESP32-S3 watches ultrasonic sensors and serves a
+              phone-friendly parking dashboard on your home Wi‑Fi.
+            </p>
+            <p>This page teaches you how to use <strong>Cursor</strong> (an AI coding app) to:</p>
+            <ul>
+              <li>Understand the project pieces without memorizing every file</li>
+              <li>Rebuild something like PerfectPark from scratch with staged prompts</li>
+              <li>Ask for new features safely, one change at a time</li>
+            </ul>
+            <div class="callout callout-teal">
+              <strong>You do not need to be a programmer.</strong> You do need curiosity, patience,
+              and willingness to paste error messages back into the chat.
+            </div>
+            <p>
+              Hardware wiring and parts lists live in the repo docs:
+              <a href="https://github.com/dwisnowski/PerfectPark/blob/main/docs/wiring.md">wiring</a>
+              and
+              <a href="https://github.com/dwisnowski/PerfectPark/blob/main/docs/shopping-list.md">shopping list</a>.
+              Flashing a real board needs the ESP32 plugged in over USB — the AI can write the code
+              either way.
+            </p>
+            <p>
+              More about this build on the hub:
+              <a href="https://www.wildideazone.com/projects/perfectpark">wildideazone.com/projects/perfectpark</a>.
+            </p>
+          </section>
+
+          <section class="guide-section" id="setup">
+            <h2>Setup on your computer</h2>
+            <p class="section-lead">
+              Use the Windows / Mac switch at the top. Commands below follow that choice.
+            </p>
+
+            <h3>1. Install Cursor</h3>
+            <p>
+              Download Cursor from
+              <a href="https://cursor.com/download">cursor.com/download</a>, install it, and sign in.
+              Open a new Agent chat when you are ready to build.
+            </p>
+
+            <h3>2. Get the PerfectPark folder</h3>
+            <p>
+              In Cursor: <strong>File → Open Folder</strong> and open the PerfectPark repo (clone it
+              from GitHub first if you do not have it yet).
+            </p>
+            <div class="os-block" data-os="windows">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Windows · PowerShell or Git Bash</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-clone-win">Copy</button>
+                </div>
+                <pre id="cmd-clone-win">git clone https://github.com/dwisnowski/PerfectPark.git
+cd PerfectPark</pre>
+              </div>
+            </div>
+            <div class="os-block" data-os="mac">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Mac · Terminal</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-clone-mac">Copy</button>
+                </div>
+                <pre id="cmd-clone-mac">git clone https://github.com/dwisnowski/PerfectPark.git
+cd PerfectPark</pre>
+              </div>
+            </div>
+
+            <h3>3. Install build tools</h3>
+            <p>
+              PerfectPark uses <strong>PlatformIO</strong> to compile ESP32 firmware. The Makefile
+              has matching targets for both operating systems.
+            </p>
+            <div class="os-block" data-os="windows">
+              <div class="callout callout-amber">
+                <strong>Windows prerequisites:</strong> install
+                <a href="https://git-scm.com/download/win">Git for Windows</a>, then install
+                <code>make</code> (for example with
+                <a href="https://chocolatey.org/">Chocolatey</a>:
+                <code>choco install make</code>). Python 3.8+ is installed by the script if needed.
+                After install, open a <em>new</em> terminal so <code>pio</code> is on PATH.
+              </div>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Windows · install</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-install-win">Copy</button>
+                </div>
+                <pre id="cmd-install-win">make on-windows-install
+make on-esp32-install
+make on-windows-build</pre>
+              </div>
+              <p>
+                When the board is plugged in, flash with a COM port (Device Manager → Ports), for
+                example:
+              </p>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Windows · deploy</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-deploy-win">Copy</button>
+                </div>
+                <pre id="cmd-deploy-win">make on-windows-deploy UPLOAD_PORT=COM3
+make on-windows-serial UPLOAD_PORT=COM3</pre>
+              </div>
+            </div>
+            <div class="os-block" data-os="mac">
+              <div class="callout callout-amber">
+                <strong>Mac tip:</strong> install uses Python pip for PlatformIO. If the terminal
+                says <code>pio: command not found</code>, add your Python user bin folder to PATH
+                and open a new terminal (often
+                <code>~/Library/Python/3.x/bin</code>).
+              </div>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Mac · install</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-install-mac">Copy</button>
+                </div>
+                <pre id="cmd-install-mac">make on-mac-install
+make on-esp32-install
+make on-mac-build</pre>
+              </div>
+              <p>When the board is plugged in:</p>
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Mac · deploy</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-deploy-mac">Copy</button>
+                </div>
+                <pre id="cmd-deploy-mac">make on-mac-deploy UPLOAD_PORT=/dev/cu.usbmodem101
+make on-mac-serial UPLOAD_PORT=/dev/cu.usbmodem101</pre>
+              </div>
+              <p>
+                List serial devices with <code>ls /dev/cu.usbmodem*</code> if you are unsure of the
+                exact name.
+              </p>
+            </div>
+
+            <h3>4. Preview the dashboard without hardware</h3>
+            <p>
+              This mock server serves the <code>web/</code> dashboard and answers
+              <code>GET /api/status</code> with sample parking data.
+            </p>
+            <div class="os-block" data-os="windows">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Windows · mock dashboard</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-mock-win">Copy</button>
+                </div>
+                <pre id="cmd-mock-win">python scripts/mock-status-server.py</pre>
+              </div>
+            </div>
+            <div class="os-block" data-os="mac">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Mac · mock dashboard</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-mock-mac">Copy</button>
+                </div>
+                <pre id="cmd-mock-mac">python3 scripts/mock-status-server.py</pre>
+              </div>
+            </div>
+            <p>Then open <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> in your browser.</p>
+          </section>
+
+          <section class="guide-section" id="cursor">
+            <h2>Cursor basics</h2>
+            <p class="section-lead">Same ideas on Windows and Mac — only the terminal commands differ.</p>
+            <ul>
+              <li>
+                <strong>Agent</strong> can edit files and run commands. Use it when you want the AI
+                to build or fix something.
+              </li>
+              <li>
+                <strong>Ask</strong> answers questions without changing the project. Use it when you
+                want an explanation first.
+              </li>
+              <li>
+                Give <strong>one clear goal</strong> per chat. Big “do everything” chats get messy.
+              </li>
+              <li>
+                When something fails, <strong>paste the error</strong> (or a screenshot of the
+                terminal) into the same chat.
+              </li>
+              <li>
+                Point at folders: “only change <code>web/</code>” or “look at
+                <code>firmware-arduino/src/web_server.cpp</code>.”
+              </li>
+              <li>
+                Start a <strong>new chat</strong> when you switch topics (for example from Wi‑Fi
+                setup to dashboard styling).
+              </li>
+            </ul>
+            <div class="note">
+              Other chat AIs can help brainstorm, but this guide assumes Cursor because it can see
+              and edit your project files.
+            </div>
+          </section>
+
+          <section class="guide-section" id="prompts">
+            <h2>Prompt patterns that work</h2>
+            <p class="section-lead">
+              Strong prompts include a goal, constraints, and how you will know it worked.
+            </p>
+            <div class="compare">
+              <div class="compare-card bad">
+                <h4>Vague</h4>
+                <p>Make a parking app with AI.</p>
+              </div>
+              <div class="compare-card good">
+                <h4>Clear</h4>
+                <p>
+                  Build an ESP32-S3 project with three HC-SR04 sensors, a JSON
+                  <code>/api/status</code>, and a simple mobile dashboard. Use PlatformIO. Target
+                  parked distance about 3 ft. Do not invent cloud services.
+                </p>
+              </div>
+            </div>
+            <p>Template you can reuse:</p>
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Prompt template</span>
+                <button type="button" class="copy-btn" data-copy-target="#prompt-template">Copy</button>
+              </div>
+              <pre id="prompt-template">Goal: &lt;what you want built or changed&gt;
+
+Constraints:
+- Keep changes small and focused
+- Prefer editing existing files over rewriting the whole project
+- Windows and Mac commands should both keep working (make on-windows-* / on-mac-*)
+
+Success looks like:
+- &lt;how you will verify: build command, browser page, serial log, etc.&gt;</pre>
+            </div>
+          </section>
+
+          <section class="guide-section" id="rebuild">
+            <h2>Rebuild PerfectPark (staged prompts)</h2>
+            <p class="section-lead">
+              Copy one stage at a time. After each stage, run the verify command for your OS before
+              moving on.
+            </p>
+
+            <article class="stage">
+              <h3>Stage 1 — Scaffold the project</h3>
+              <div class="stage-meta">
+                <span class="pill">Expect folders</span>
+                <span class="pill">firmware-arduino/</span>
+                <span class="pill">web/</span>
+                <span class="pill">docs/</span>
+              </div>
+              <div class="prompt">
+                <div class="prompt-head">
+                  <span>Copy into Cursor Agent</span>
+                  <button type="button" class="copy-btn" data-copy-target="#prompt-stage-1">Copy</button>
+                </div>
+                <pre id="prompt-stage-1">Create a PlatformIO ESP32-S3 project called PerfectPark for a garage parking monitor.
+
+Layout:
+- firmware-arduino/ for Arduino-framework firmware
+- web/ for a static dashboard (index.html, style.css, app.js)
+- docs/ for wiring notes
+- Makefile with on-windows-* and on-mac-* install/build/deploy/serial targets
+- scripts/sync-web.sh (or equivalent) to copy web/ into the firmware LittleFS data folder
+
+Do not add cloud services. Keep the first version simple and buildable.</pre>
+              </div>
+              <p><strong>How you know it worked:</strong> the folders exist and the project opens cleanly in Cursor.</p>
+            </article>
+
+            <article class="stage">
+              <h3>Stage 2 — Sensors and distance logic</h3>
+              <div class="prompt">
+                <div class="prompt-head">
+                  <span>Copy into Cursor Agent</span>
+                  <button type="button" class="copy-btn" data-copy-target="#prompt-stage-2">Copy</button>
+                </div>
+                <pre id="prompt-stage-2">Add HC-SR04 ultrasonic support for multiple parking spots (default 3).
+
+Distance states:
+- empty: farther than ~7 ft
+- approaching: between ~3.5 and 7 ft
+- parked: about 2.5–3.5 ft
+- too_close: closer than ~2.5 ft
+
+Use a voltage divider on each Echo pin (5 V sensor into 3.3 V ESP32). Put pin map and thresholds in a config header. Print readings over serial for debugging.</pre>
+              </div>
+              <ul class="checklist">
+                <li>Serial monitor shows distances updating</li>
+                <li>Config has clear pin and threshold constants</li>
+              </ul>
+            </article>
+
+            <article class="stage">
+              <h3>Stage 3 — JSON status API</h3>
+              <div class="prompt">
+                <div class="prompt-head">
+                  <span>Copy into Cursor Agent</span>
+                  <button type="button" class="copy-btn" data-copy-target="#prompt-stage-3">Copy</button>
+                </div>
+                <pre id="prompt-stage-3">Add a local web server on the ESP32 that serves GET /api/status as JSON.
+
+Include device name, version, spot_count, detect_ft, park_target_ft, and a spots array with id, label, state, occupied, valid, distance_cm, distance_ft, and updated_at.
+
+Keep the API readable and stable so a browser dashboard can poll it every couple of seconds.</pre>
+              </div>
+            </article>
+
+            <article class="stage">
+              <h3>Stage 4 — Dashboard UI</h3>
+              <div class="prompt">
+                <div class="prompt-head">
+                  <span>Copy into Cursor Agent</span>
+                  <button type="button" class="copy-btn" data-copy-target="#prompt-stage-4">Copy</button>
+                </div>
+                <pre id="prompt-stage-4">Build a mobile-friendly dashboard in web/ that polls /api/status every 2 seconds.
+
+Show connection status, occupied/available counts, and a card per parking spot with state and distance. Keep the design simple and readable in a garage (high contrast). Sync web assets into the firmware filesystem before flash.</pre>
+              </div>
+              <p>Preview without a board using the mock server from the Setup section.</p>
+            </article>
+
+            <article class="stage">
+              <h3>Stage 5 — Wi‑Fi setup</h3>
+              <div class="prompt">
+                <div class="prompt-head">
+                  <span>Copy into Cursor Agent</span>
+                  <button type="button" class="copy-btn" data-copy-target="#prompt-stage-5">Copy</button>
+                </div>
+                <pre id="prompt-stage-5">Add first-boot Wi-Fi setup with a captive portal named PerfectPark-Setup. After joining home Wi-Fi, show the dashboard URL on the built-in display when possible, and support http://perfectpark.local via mDNS.
+
+If the portal binds port 80 in a way that blocks the main web server, reboot once after credentials are saved so the dashboard can start cleanly.</pre>
+              </div>
+              <div class="callout callout-amber">
+                <strong>Needs the device:</strong> portal, display text, and mDNS only fully prove out on hardware.
+              </div>
+            </article>
+
+            <article class="stage">
+              <h3>Stage 6 — Optional OTA updates</h3>
+              <div class="prompt">
+                <div class="prompt-head">
+                  <span>Copy into Cursor Agent</span>
+                  <button type="button" class="copy-btn" data-copy-target="#prompt-stage-6">Copy</button>
+                </div>
+                <pre id="prompt-stage-6">Add LAN-only OTA so I can upload firmware.bin and littlefs.bin from the dashboard on a trusted home network. No password for v1, but show a clear warning in the UI. Document the make on-esp32-ota flow for Windows and Mac users.</pre>
+              </div>
+            </article>
+
+            <h3>Verify after stages</h3>
+            <div class="os-block" data-os="windows">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Windows · verify build</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-verify-win">Copy</button>
+                </div>
+                <pre id="cmd-verify-win">make on-windows-build</pre>
+              </div>
+            </div>
+            <div class="os-block" data-os="mac">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Mac · verify build</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-verify-mac">Copy</button>
+                </div>
+                <pre id="cmd-verify-mac">make on-mac-build</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="features">
+            <h2>Add a feature</h2>
+            <p class="section-lead">
+              Small, copy-paste prompts. Ask for one feature at a time, then build and try it.
+            </p>
+
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Rename parking spots</span>
+                <button type="button" class="copy-btn" data-copy-target="#feat-rename">Copy</button>
+              </div>
+              <pre id="feat-rename">Rename the default spot labels to "Dad's car", "Mom's car", and "Guest". Update firmware config and make sure the dashboard shows the new labels from /api/status. Do not change distance logic.</pre>
+            </div>
+
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Change park distance</span>
+                <button type="button" class="copy-btn" data-copy-target="#feat-distance">Copy</button>
+              </div>
+              <pre id="feat-distance">Change the target parked distance from about 3 ft to about 4 ft and adjust the parked / too_close thresholds to match. Update any dashboard text that mentions the old target. Keep units consistent in feet and centimeters.</pre>
+            </div>
+
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Use two spots instead of three</span>
+                <button type="button" class="copy-btn" data-copy-target="#feat-spots">Copy</button>
+              </div>
+              <pre id="feat-spots">I only have two sensors. Make the 2-spot PlatformIO environment the easy default, keep the 3-spot environment available, and explain which make command to use on Windows and Mac.</pre>
+            </div>
+
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Dashboard polish</span>
+                <button type="button" class="copy-btn" data-copy-target="#feat-ui">Copy</button>
+              </div>
+              <pre id="feat-ui">Improve the dashboard readability on a phone in a bright garage: larger spot state text, clearer empty vs parked colors, and a calmer layout. Edit only files under web/, then sync assets for LittleFS.</pre>
+            </div>
+
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Occupied alert</span>
+                <button type="button" class="copy-btn" data-copy-target="#feat-alert">Copy</button>
+              </div>
+              <pre id="feat-alert">When a spot changes from empty to occupied, show a short non-blocking banner on the dashboard. No email or cloud notifications for now. Keep polling /api/status as the source of truth.</pre>
+            </div>
+
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Explain before editing</span>
+                <button type="button" class="copy-btn" data-copy-target="#feat-explain">Copy</button>
+              </div>
+              <pre id="feat-explain">Before changing any files, explain which files you would touch to add a fourth parking spot, and what could go wrong with GPIO and power. Wait for my OK before editing.</pre>
+            </div>
+          </section>
+
+          <section class="guide-section" id="broken">
+            <h2>When it’s broken</h2>
+            <p class="section-lead">Stay calm. Errors are normal — they are fuel for the next prompt.</p>
+            <ol>
+              <li>Copy the full error from the terminal or serial monitor.</li>
+              <li>
+                Paste it into Cursor with:
+                <em>“This failed. Fix the smallest thing possible. Do not rewrite the whole project.”</em>
+              </li>
+              <li>Rebuild. If it still fails, start a fresh chat and include the error again.</li>
+            </ol>
+            <div class="os-block" data-os="windows">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Windows · serial log</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-serial-win">Copy</button>
+                </div>
+                <pre id="cmd-serial-win">make on-windows-serial UPLOAD_PORT=COM3</pre>
+              </div>
+            </div>
+            <div class="os-block" data-os="mac">
+              <div class="cmd">
+                <div class="cmd-head">
+                  <span>Mac · serial log</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-serial-mac">Copy</button>
+                </div>
+                <pre id="cmd-serial-mac">make on-mac-serial UPLOAD_PORT=/dev/cu.usbmodem101</pre>
+              </div>
+            </div>
+            <div class="prompt">
+              <div class="prompt-head">
+                <span>Debug prompt</span>
+                <button type="button" class="copy-btn" data-copy-target="#prompt-debug">Copy</button>
+              </div>
+              <pre id="prompt-debug">The build or device failed. Here is the exact error output:
+
+&lt;paste error here&gt;
+
+Please diagnose the likely cause, then apply the smallest fix. Keep Windows and Mac make targets working. Tell me what to run to verify.</pre>
+            </div>
+            <p>
+              Hardware still weird? Re-check
+              <a href="https://github.com/dwisnowski/PerfectPark/blob/main/docs/wiring.md">wiring</a>
+              (especially the Echo voltage dividers) and the
+              <a href="https://github.com/dwisnowski/PerfectPark/blob/main/docs/shopping-list.md">parts list</a>.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="wiz-footer">
+      A <a href="https://www.wildideazone.com/">Wild Idea Zone</a> project ·
+      <a href="https://www.wildideazone.com/projects/perfectpark">About this build</a> ·
+      <a href="https://www.wildideazone.com/projects">More projects</a>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

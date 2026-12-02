@@ -4,7 +4,7 @@
 
 namespace {
 
-constexpr uint16_t BACKGROUND_COLOR = BLACK;
+constexpr uint16_t BACKGROUND_COLOR = RGB565_BLACK;
 constexpr uint16_t HEADING_COLOR = RGB565(69, 194, 255);
 constexpr uint16_t ACCENT_COLOR = RGB565(255, 196, 61);
 constexpr uint16_t SUCCESS_COLOR = RGB565(80, 220, 120);
@@ -19,7 +19,7 @@ Arduino_GFX *display =
 bool displayReady = false;
 
 void printLine(const char *text, int16_t y, uint8_t size = 1,
-               uint16_t color = WHITE) {
+               uint16_t color = RGB565_WHITE) {
   display->setCursor(10, y);
   display->setTextColor(color);
   display->setTextSize(size);
@@ -46,7 +46,7 @@ void showWifiSetupInstructions() {
 
   display->fillScreen(BACKGROUND_COLOR);
   printLine("PerfectPark", 14, 2, HEADING_COLOR);
-  printLine("WiFi Setup", 39, 2, WHITE);
+  printLine("WiFi Setup", 39, 2, RGB565_WHITE);
   display->drawFastHLine(10, 66, 152, HEADING_COLOR);
 
   printLine("1. Open WiFi settings", 82);
@@ -75,7 +75,7 @@ void showWifiConnected(const char *ssid, const IPAddress &ip) {
   printLine("WiFi connected!", 58, 2, SUCCESS_COLOR);
 
   printLine("Network:", 102);
-  printLine(ssid, 120, 1, WHITE);
+  printLine(ssid, 120, 1, RGB565_WHITE);
 
   printLine("Dashboard address:", 158);
   printLine(ip.toString().c_str(), 178, 2, ACCENT_COLOR);

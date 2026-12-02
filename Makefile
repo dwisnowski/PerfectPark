@@ -127,10 +127,15 @@ on-mac:
 	@$(MAKE) help | sed -n '/^on-mac/,/^on-esp32/p' | sed '$$d'
 
 on-mac-install:
-	@if command -v brew >/dev/null 2>&1; then \
+	@# Prefer pip so Intel Macs are not forced through a long Homebrew source build.
+	@if python3 -m pip install -U platformio; then \
+		echo "PlatformIO installed via pip."; \
+		echo "If 'pio' is not found, add Python's Scripts/bin folder to PATH and open a new terminal."; \
+	elif command -v brew >/dev/null 2>&1; then \
 		brew install platformio; \
 	else \
-		python3 -m pip install -U platformio; \
+		echo "Install Python 3, then re-run: make on-mac-install"; \
+		exit 1; \
 	fi
 
 on-mac-build:

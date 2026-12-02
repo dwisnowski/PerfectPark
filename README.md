@@ -3,6 +3,10 @@
 ESP32-S3 garage parking monitor with multiple HC-SR04 ultrasonic sensors, a
 self-hosted web dashboard, and a JSON status API.
 
+**Teach-with-AI guide (Windows + Mac):** [perfectpark.wildideazone.com](https://perfectpark.wildideazone.com/)  
+**Hub page:** [wildideazone.com/projects/perfectpark](https://www.wildideazone.com/projects/perfectpark)  
+**Part of:** [Wild Idea Zone](https://www.wildideazone.com/)
+
 ## Features
 
 - Multiple parking spots (default: 3, configurable)
@@ -13,6 +17,7 @@ self-hosted web dashboard, and a JSON status API.
 - Serves a mobile-friendly dashboard from the ESP32-S3
 - Exposes live status at `GET /api/status`
 - Updates firmware and dashboard assets over local WiFi
+- Static AI teaching guide for rebuilding and extending the project
 
 ## Getting started
 
@@ -44,6 +49,53 @@ make on-<os>-deploy
 
 If mDNS does not resolve, use the IP shown on the display or in the serial
 monitor (`make on-<os>-serial`).
+
+### Windows notes
+
+- Install [Git for Windows](https://git-scm.com/download/win) and a `make`
+  tool (for example `choco install make`).
+- `make on-windows-install` runs
+  [`scripts/on-windows-install.ps1`](scripts/on-windows-install.ps1) to ensure
+  Python 3.8+ and PlatformIO.
+- Open a **new** terminal after install so `pio` is on PATH.
+- Pass the USB serial port explicitly, for example:
+
+```bash
+make on-windows-deploy UPLOAD_PORT=COM3
+make on-windows-serial UPLOAD_PORT=COM3
+```
+
+### Mac notes
+
+- `make on-mac-install` installs PlatformIO with pip (Homebrew fallback).
+- If `pio` is missing, add your Python user bin folder to PATH (often
+  `~/Library/Python/3.x/bin`) and open a new terminal.
+- Pass the USB serial device explicitly, for example:
+
+```bash
+make on-mac-deploy UPLOAD_PORT=/dev/cu.usbmodem101
+make on-mac-serial UPLOAD_PORT=/dev/cu.usbmodem101
+```
+
+### Preview the dashboard without hardware
+
+```bash
+# Windows
+python scripts/mock-status-server.py
+
+# Mac
+python3 scripts/mock-status-server.py
+```
+
+Then open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
+
+### Preview the teaching guide locally
+
+```bash
+python3 -m http.server 8080 --directory guide
+```
+
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
 
 ## Hardware
 
@@ -84,13 +136,17 @@ notes, estimated cost, and specific links for **Amazon**, **Adafruit**, and
 
 ```
 PerfectPark/
+├── guide/              # AI teaching site (GitHub Pages)
 ├── docs/
-│   ├── wiring.md         # hardware wiring diagram
-│   └── shopping-list.md  # parts list and buying guide
+│   ├── wiring.md
+│   └── shopping-list.md
 ├── firmware-arduino/   # v1 firmware (PlatformIO + Arduino)
 ├── firmware-esp-idf/   # future ESP-IDF port
-├── web/                # dashboard source files
-└── scripts/sync-web.sh # copy web/ -> firmware-arduino/data/
+├── web/                # ESP dashboard source files
+└── scripts/
+    ├── sync-web.sh
+    ├── mock-status-server.py
+    └── on-windows-install.ps1
 ```
 
 ## OTA updates
@@ -133,7 +189,8 @@ can reach the device can replace its software. If an update fails or the device
 does not boot, reconnect it over USB and run the normal deploy target:
 
 ```bash
-make on-esp32-deploy UPLOAD_PORT=/dev/cu.usbmodem...
+make on-esp32-deploy UPLOAD_PORT=/dev/cu.usbmodem...   # Mac
+make on-esp32-deploy UPLOAD_PORT=COM3                  # Windows
 ```
 
 ## API example
@@ -169,7 +226,25 @@ Edit `firmware-arduino/include/config.h` or use PlatformIO environments:
 - Default 3 spots: `esp32-s3-devkitc-1`
 - 2 spots: `esp32-s3-devkitc-1-2spots`
 
+## Hosting the teaching guide
+
+The guide in `guide/` deploys to GitHub Pages on pushes to `main`
+(`.github/workflows/deploy.yml`). Custom domain:
+`perfectpark.wildideazone.com`.
+
+DNS (Cloudflare zone `wildideazone.com`, DNS only / grey cloud):
+
+```text
+CNAME perfectpark → dwisnowski.github.io
+```
+
+After the first successful Pages deploy, turn on **Enforce HTTPS** in the
+repo Pages settings once the certificate is ready.
+
 ## Development notes
 
 - Edit UI files in `web/`, then run `./scripts/sync-web.sh` before `uploadfs`.
+- Do not put teaching-guide files under `web/`; they are not flashed to the ESP.
 - Arduino firmware is the v1 target. ESP-IDF will follow the same API and UI.
+- PlatformIO is pinned to `espressif32@9.0.0` with GFX Library `1.7.0` for
+  Arduino-ESP32 4.x compatibility.

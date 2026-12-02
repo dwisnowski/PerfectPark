@@ -1,5 +1,6 @@
 # PerfectPark Documentation
 
+- [AI teaching guide](https://perfectpark.wildideazone.com/) (also in-repo at [`guide/`](../guide/))
 - [Wiring diagram](wiring.md)
 - [Shopping list](shopping-list.md)
 
