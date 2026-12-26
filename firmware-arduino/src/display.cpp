@@ -3,6 +3,7 @@
 #include <Arduino_GFX_Library.h>
 
 #include "config.h"
+#include "park_settings.h"
 
 namespace {
 
@@ -238,19 +239,36 @@ void serviceDistanceDisplayFlash() {
                         distanceDisplayCache.parkMinFt, distanceDisplayCache.parkMaxFt);
 }
 
+uint16_t rgbTo565(uint32_t rgb) {
+  const uint8_t r = static_cast<uint8_t>((rgb >> 16) & 0xFF);
+  const uint8_t g = static_cast<uint8_t>((rgb >> 8) & 0xFF);
+  const uint8_t b = static_cast<uint8_t>(rgb & 0xFF);
+  return RGB565(r, g, b);
+}
+
+uint16_t contrastTextColor(uint32_t rgb) {
+  const uint8_t r = static_cast<uint8_t>((rgb >> 16) & 0xFF);
+  const uint8_t g = static_cast<uint8_t>((rgb >> 8) & 0xFF);
+  const uint8_t b = static_cast<uint8_t>(rgb & 0xFF);
+  const uint16_t luminance = static_cast<uint16_t>((r * 299 + g * 587 + b * 114) / 1000);
+  return luminance > 150 ? RGB565_BLACK : RGB565_WHITE;
+}
+
 void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float parkMaxFt) {
   if (!displayReady) {
     return;
   }
 
-  constexpr uint16_t GREEN_BG = RGB565(0, 180, 70);
-  constexpr uint16_t RED_BG = RGB565(210, 24, 24);
+  const uint32_t colorClear = parkSettingsColorClear();
+  const uint32_t colorPark = parkSettingsColorPark();
+  const uint32_t colorTooClose = parkSettingsColorTooClose();
 
   uint16_t background = BACKGROUND_COLOR;
   uint16_t textColor = RGB565_WHITE;
   const char *label = "No reading";
   const bool flashing = valid && distanceFt < parkMinFt;
   uint32_t flashPhase = 0;
+  uint32_t activeRgb = 0;
 
   distanceDisplayCache.distanceFt = distanceFt;
   distanceDisplayCache.parkMinFt = parkMinFt;
@@ -260,15 +278,21 @@ void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float 
 
   if (valid) {
     if (distanceFt > parkMaxFt) {
-      background = GREEN_BG;
+      activeRgb = colorClear;
+      background = rgbTo565(colorClear);
+      textColor = contrastTextColor(colorClear);
       label = "Clear";
     } else if (distanceFt >= parkMinFt) {
-      background = RED_BG;
+      activeRgb = colorPark;
+      background = rgbTo565(colorPark);
+      textColor = contrastTextColor(colorPark);
       label = "Park zone";
     } else {
       flashPhase = millis() / DISPLAY_FLASH_HALF_PERIOD_MS;
       const bool flashOn = (flashPhase % 2) == 0;
-      background = flashOn ? RED_BG : RGB565_BLACK;
+      activeRgb = flashOn ? colorTooClose : 0;
+      background = flashOn ? rgbTo565(colorTooClose) : RGB565_BLACK;
+      textColor = flashOn ? contrastTextColor(colorTooClose) : RGB565_WHITE;
       label = "Too close";
     }
   }
@@ -277,18 +301,23 @@ void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float 
   static int lastTenths = -9999;
   static bool lastValid = false;
   static uint32_t lastFlashPhase = 999;
+  static uint32_t lastActiveRgb = 0xFFFFFFFF;
+  static uint16_t lastTextColor = 0xFFFF;
   const int tenths = valid ? static_cast<int>(distanceFt * 10.0f + 0.5f) : -1;
-  if (!flashing && background == lastBackground && tenths == lastTenths && valid == lastValid) {
+  if (!flashing && background == lastBackground && tenths == lastTenths && valid == lastValid &&
+      activeRgb == lastActiveRgb && textColor == lastTextColor) {
     return;
   }
   if (flashing && background == lastBackground && tenths == lastTenths && valid == lastValid &&
-      flashPhase == lastFlashPhase) {
+      flashPhase == lastFlashPhase && activeRgb == lastActiveRgb && textColor == lastTextColor) {
     return;
   }
   lastBackground = background;
   lastTenths = tenths;
   lastValid = valid;
   lastFlashPhase = flashPhase;
+  lastActiveRgb = activeRgb;
+  lastTextColor = textColor;
 
   display->fillScreen(background);
   printLine("PerfectPark", 24, 2, textColor);

@@ -10,6 +10,9 @@
   --parked: #22c55e;
   --too-close: #ef4444;
   --error: #a855f7;
+  --zone-too-close: #d21818;
+  --zone-park: #d21818;
+  --zone-clear: #00b446;
 }
 
 * {
@@ -56,6 +59,37 @@ h1 {
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: rgba(17, 24, 39, 0.92);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  border-color: #334155;
+  background: #1f2937;
 }
 
 .muted {
@@ -249,20 +283,20 @@ h1 {
   left: 0;
   background: repeating-linear-gradient(
     -45deg,
-    rgba(210, 24, 24, 0.95),
-    rgba(210, 24, 24, 0.95) 6px,
-    rgba(80, 8, 8, 0.95) 6px,
-    rgba(80, 8, 8, 0.95) 12px
+    var(--zone-too-close),
+    var(--zone-too-close) 6px,
+    color-mix(in srgb, var(--zone-too-close) 45%, #000) 6px,
+    color-mix(in srgb, var(--zone-too-close) 45%, #000) 12px
   );
 }
 
 .zone-band-park {
-  background: rgb(210, 24, 24);
+  background: var(--zone-park);
 }
 
 .zone-band-clear {
   right: 0;
-  background: rgb(0, 180, 70);
+  background: var(--zone-clear);
 }
 
 .zone-marker {
@@ -370,19 +404,19 @@ h1 {
 }
 
 .zone-thumb-min::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px rgb(210, 24, 24), 0 6px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px var(--zone-too-close), 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 .zone-thumb-max::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px rgb(0, 180, 70), 0 6px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px var(--zone-clear), 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 .zone-thumb-min::-moz-range-thumb {
-  box-shadow: 0 0 0 2px rgb(210, 24, 24), 0 6px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px var(--zone-too-close), 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 .zone-thumb-max::-moz-range-thumb {
-  box-shadow: 0 0 0 2px rgb(0, 180, 70), 0 6px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px var(--zone-clear), 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 .zone-insights {
@@ -392,6 +426,7 @@ h1 {
 }
 
 .insight-card {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -400,18 +435,32 @@ h1 {
   border: 1px solid var(--panel-border);
   border-radius: 14px;
   border-left-width: 3px;
+  cursor: pointer;
+}
+
+.insight-card:hover,
+.insight-card:focus-visible {
+  border-color: #334155;
 }
 
 .insight-card-close {
-  border-left-color: rgb(210, 24, 24);
+  border-left-color: var(--zone-too-close);
 }
 
 .insight-card-park {
-  border-left-color: rgb(210, 24, 24);
+  border-left-color: var(--zone-park);
 }
 
 .insight-card-clear {
-  border-left-color: rgb(0, 180, 70);
+  border-left-color: var(--zone-clear);
+}
+
+.color-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .insight-copy {
@@ -439,12 +488,12 @@ h1 {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
-.mini-board-red {
-  background: rgb(210, 24, 24);
+.mini-board-park {
+  background: var(--zone-park);
 }
 
-.mini-board-green {
-  background: rgb(0, 180, 70);
+.mini-board-clear {
+  background: var(--zone-clear);
 }
 
 .mini-board-flash {
@@ -454,7 +503,7 @@ h1 {
 @keyframes mini-board-flash {
   0%,
   49% {
-    background: rgb(210, 24, 24);
+    background: var(--zone-too-close);
   }
   50%,
   100% {
@@ -512,7 +561,33 @@ h1 {
 }
 
 .spot-card[data-state="parked"] {
-  border-color: rgba(34, 197, 94, 0.55);
+  background: rgb(0, 180, 70);
+  border-color: rgb(0, 150, 58);
+  color: #052e16;
+}
+
+.spot-card[data-state="parked"] .spot-detail,
+.spot-card[data-state="parked"] .distance small {
+  color: rgba(5, 46, 22, 0.78);
+}
+
+.spot-card[data-state="parked"] .state-pill[data-state="parked"] {
+  background: rgba(5, 46, 22, 0.16);
+  color: #052e16;
+}
+
+.spot-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.spot-car {
+  width: 92px;
+  height: 52px;
+  flex-shrink: 0;
+  color: #052e16;
 }
 
 .spot-card[data-state="too_close"] {
@@ -586,12 +661,29 @@ h1 {
   font-size: 0.9rem;
 }
 
+.ota-dialog {
+  width: min(720px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.ota-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+}
+
 .update-panel {
-  margin-top: 28px;
   padding: 18px;
-  background: rgba(17, 24, 39, 0.92);
+  background: rgba(17, 24, 39, 0.98);
   border: 1px solid var(--panel-border);
   border-radius: 18px;
+}
+
+.ota-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .update-heading {
@@ -692,6 +784,11 @@ h1 {
 
   .header {
     flex-direction: column;
+  }
+
+  .meta,
+  .meta-row {
+    align-items: flex-start;
   }
 
   .park-zone-heading {

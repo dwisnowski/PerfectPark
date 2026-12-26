@@ -41,9 +41,35 @@ const zoneSaveStatus = document.getElementById("zone-save-status");
 const insightTooClose = document.getElementById("insight-too-close");
 const insightParkZone = document.getElementById("insight-park-zone");
 const insightClear = document.getElementById("insight-clear");
+const colorTooCloseInput = document.getElementById("color-too-close");
+const colorParkInput = document.getElementById("color-park");
+const colorClearInput = document.getElementById("color-clear");
+const insightCards = Array.from(document.querySelectorAll(".insight-card"));
+const otaDialog = document.getElementById("ota-dialog");
+const otaOpenButton = document.getElementById("ota-open");
+const otaCloseButton = document.getElementById("ota-close");
 let refreshTimer;
 let liveDistanceFt = null;
 let zoneDirty = false;
+let colorDirty = false;
+let otaBusy = false;
+
+const DEFAULT_COLORS = {
+  color_too_close: "#d21818",
+  color_park: "#d21818",
+  color_clear: "#00b446",
+};
+
+const carGraphic = `
+  <svg class="spot-car" viewBox="0 0 92 52" aria-hidden="true">
+    <path fill="currentColor" d="M18 34h56c3 0 5 2 5 5v3H13v-3c0-3 2-5 5-5Z"/>
+    <path fill="currentColor" d="M24 18h28l12 12H18l6-12Z"/>
+    <circle cx="28" cy="42" r="6" fill="#052e16"/>
+    <circle cx="64" cy="42" r="6" fill="#052e16"/>
+    <circle cx="28" cy="42" r="2.5" fill="#86efac"/>
+    <circle cx="64" cy="42" r="2.5" fill="#86efac"/>
+  </svg>
+`;
 
 function formatDistance(spot) {
   if (!spot.valid || spot.distance_ft == null) {
@@ -56,18 +82,53 @@ function renderSpots(spots) {
   spotsGrid.innerHTML = spots
     .map((spot) => {
       const state = spot.state || "error";
+      const parked = state === "parked";
       return `
-        <article class="spot-card" data-state="${state}">
+        <article class="spot-card" data-state="${state}"${parked ? ' data-occupied="true"' : ""}>
           <div class="spot-top">
             <h2 class="spot-title">${spot.label || `Spot ${spot.id}`}</h2>
             <span class="state-pill" data-state="${state}">${stateLabels[state] || state}</span>
           </div>
-          <div class="distance">${formatDistance(spot)} <small>from sensor</small></div>
-          <p class="spot-detail">${stateDescriptions[state] || ""}</p>
+          <div class="spot-body">
+            <div>
+              <div class="distance">${formatDistance(spot)} <small>from sensor</small></div>
+              <p class="spot-detail">${stateDescriptions[state] || ""}</p>
+            </div>
+            ${parked ? carGraphic : ""}
+          </div>
         </article>
       `;
     })
     .join("");
+}
+
+function normalizeHex(value, fallback) {
+  const raw = String(value || "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
+    return raw.toLowerCase();
+  }
+  return fallback;
+}
+
+function applyZoneColors(colors) {
+  const tooClose = normalizeHex(colors.color_too_close, DEFAULT_COLORS.color_too_close);
+  const park = normalizeHex(colors.color_park, DEFAULT_COLORS.color_park);
+  const clear = normalizeHex(colors.color_clear, DEFAULT_COLORS.color_clear);
+
+  document.documentElement.style.setProperty("--zone-too-close", tooClose);
+  document.documentElement.style.setProperty("--zone-park", park);
+  document.documentElement.style.setProperty("--zone-clear", clear);
+  colorTooCloseInput.value = tooClose;
+  colorParkInput.value = park;
+  colorClearInput.value = clear;
+}
+
+function currentZoneColors() {
+  return {
+    color_too_close: colorTooCloseInput.value,
+    color_park: colorParkInput.value,
+    color_clear: colorClearInput.value,
+  };
 }
 
 function ftToPercent(ft) {
@@ -121,6 +182,9 @@ function updateZoneUi() {
 }
 
 function applyZoneFromStatus(data) {
+  if (!colorDirty) {
+    applyZoneColors(data);
+  }
   if (zoneDirty || document.activeElement === parkMinSlider || document.activeElement === parkMaxSlider) {
     return;
   }
@@ -161,18 +225,14 @@ function setSaveStatus(kind, text) {
   zoneSaveStatus.className = `badge zone-save-badge ${tone}`;
 }
 
-async function saveZoneSettings() {
-  const { minVal, maxVal } = clampZoneValues();
+async function saveSettings(payload) {
   setSaveStatus("saving", "Saving");
 
   try {
     const response = await fetch("/api/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        park_min_ft: minVal,
-        park_max_ft: maxVal,
-      }),
+      body: JSON.stringify(payload),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -185,10 +245,24 @@ async function saveZoneSettings() {
     if (data.park_max_ft != null) {
       parkMaxSlider.value = Number(data.park_max_ft).toFixed(1);
     }
+    applyZoneColors(data);
     updateZoneUi();
   } catch (error) {
     setSaveStatus("error", error.message || "Save failed");
   }
+}
+
+async function saveZoneSettings() {
+  const { minVal, maxVal } = clampZoneValues();
+  await saveSettings({
+    park_min_ft: minVal,
+    park_max_ft: maxVal,
+  });
+}
+
+async function saveZoneColors() {
+  colorDirty = false;
+  await saveSettings(currentZoneColors());
 }
 
 function bindZoneControls() {
@@ -208,6 +282,62 @@ function bindZoneControls() {
 
   parkMinSlider.addEventListener("change", onRelease);
   parkMaxSlider.addEventListener("change", onRelease);
+}
+
+function bindColorControls() {
+  const openPicker = (card) => {
+    const input = card.querySelector(".color-input");
+    if (input) {
+      input.click();
+    }
+  };
+
+  insightCards.forEach((card) => {
+    card.addEventListener("click", () => openPicker(card));
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPicker(card);
+      }
+    });
+  });
+
+  [colorTooCloseInput, colorParkInput, colorClearInput].forEach((input) => {
+    input.addEventListener("click", (event) => {
+      event.stopPropagation();
+    });
+    input.addEventListener("input", () => {
+      colorDirty = true;
+      applyZoneColors(currentZoneColors());
+    });
+    input.addEventListener("change", () => {
+      void saveZoneColors();
+    });
+  });
+}
+
+function bindOtaDialog() {
+  otaOpenButton.addEventListener("click", () => {
+    otaDialog.showModal();
+  });
+
+  const closeDialog = () => {
+    if (!otaBusy) {
+      otaDialog.close();
+    }
+  };
+
+  otaCloseButton.addEventListener("click", closeDialog);
+  otaDialog.addEventListener("cancel", (event) => {
+    if (otaBusy) {
+      event.preventDefault();
+    }
+  });
+  otaDialog.addEventListener("click", (event) => {
+    if (event.target === otaDialog) {
+      closeDialog();
+    }
+  });
 }
 
 function updateSummary(data) {
@@ -249,6 +379,8 @@ async function refreshStatus() {
 }
 
 function setUpdateControlsDisabled(disabled) {
+  otaBusy = disabled;
+  otaCloseButton.disabled = disabled;
   updateForms.forEach((form) => {
     Array.from(form.elements).forEach((control) => {
       control.disabled = disabled;
@@ -348,6 +480,9 @@ updateForms.forEach((form) => {
 });
 
 bindZoneControls();
+bindColorControls();
+bindOtaDialog();
+applyZoneColors(DEFAULT_COLORS);
 updateZoneUi();
 void loadSettings();
 refreshStatus();

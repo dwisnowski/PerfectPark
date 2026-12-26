@@ -14,7 +14,28 @@
           <h1>Garage Parking Status</h1>
         </div>
         <div class="meta">
-          <span id="connection-status" class="badge badge-neutral">Connecting…</span>
+          <div class="meta-row">
+            <span id="connection-status" class="badge badge-neutral">Connecting…</span>
+            <button
+              type="button"
+              id="ota-open"
+              class="icon-button"
+              aria-haspopup="dialog"
+              aria-controls="ota-dialog"
+              aria-label="Open OTA updates"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3v10m0 0 4-4m-4 4-4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
           <span id="last-updated" class="muted">Waiting for data</span>
         </div>
       </header>
@@ -25,7 +46,8 @@
             <p class="eyebrow">Configuration</p>
             <h2 id="park-zone-title">Sweet spot</h2>
             <p class="park-zone-helper">
-              Set the two distances that drive the ESP32 display and the park zone.
+              Set the two distances that drive the ESP32 display and the park zone. Click a card to
+              choose that zone’s color.
             </p>
           </div>
           <span id="zone-save-status" class="badge zone-save-badge" role="status" hidden></span>
@@ -84,26 +106,47 @@
           </div>
 
           <div class="zone-insights" aria-label="Display meaning">
-            <article class="insight-card insight-card-close">
+            <article
+              class="insight-card insight-card-close"
+              data-color-key="color_too_close"
+              tabindex="0"
+              role="button"
+              aria-label="Choose too close color"
+            >
               <div class="mini-board mini-board-flash" aria-hidden="true"></div>
               <div class="insight-copy">
                 <h3>Too close</h3>
                 <p class="insight-range" id="insight-too-close"></p>
               </div>
+              <input id="color-too-close" class="color-input" type="color" value="#d21818" />
             </article>
-            <article class="insight-card insight-card-park">
-              <div class="mini-board mini-board-red" aria-hidden="true"></div>
+            <article
+              class="insight-card insight-card-park"
+              data-color-key="color_park"
+              tabindex="0"
+              role="button"
+              aria-label="Choose park zone color"
+            >
+              <div class="mini-board mini-board-park" aria-hidden="true"></div>
               <div class="insight-copy">
                 <h3>Park zone</h3>
                 <p class="insight-range" id="insight-park-zone"></p>
               </div>
+              <input id="color-park" class="color-input" type="color" value="#d21818" />
             </article>
-            <article class="insight-card insight-card-clear">
-              <div class="mini-board mini-board-green" aria-hidden="true"></div>
+            <article
+              class="insight-card insight-card-clear"
+              data-color-key="color_clear"
+              tabindex="0"
+              role="button"
+              aria-label="Choose clear color"
+            >
+              <div class="mini-board mini-board-clear" aria-hidden="true"></div>
               <div class="insight-copy">
                 <h3>Clear</h3>
                 <p class="insight-range" id="insight-clear"></p>
               </div>
+              <input id="color-clear" class="color-input" type="color" value="#00b446" />
             </article>
           </div>
         </div>
@@ -126,13 +169,32 @@
 
       <section class="spots-grid" id="spots-grid"></section>
 
-      <section class="update-panel" aria-labelledby="update-title">
+      <footer class="footer muted">
+        Auto-refreshes every 2 seconds · Sweet spot limits and colors are saved on the device
+      </footer>
+    </main>
+
+    <dialog id="ota-dialog" class="ota-dialog" aria-labelledby="update-title">
+      <section class="update-panel">
         <div class="update-heading">
           <div>
             <p class="eyebrow">Trusted LAN only</p>
             <h2 id="update-title">OTA Updates</h2>
           </div>
-          <span id="update-status" class="muted" role="status">Ready</span>
+          <div class="ota-dialog-actions">
+            <span id="update-status" class="muted" role="status">Ready</span>
+            <button type="button" id="ota-close" class="icon-button" aria-label="Close OTA updates">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M6 6l12 12M18 6 6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
         <p class="update-warning">
           Updates are not password protected. Only upload images you built for this device.
@@ -155,11 +217,7 @@
           <div id="update-progress-bar"></div>
         </div>
       </section>
-
-      <footer class="footer muted">
-        Auto-refreshes every 2 seconds · Sweet spot limits are saved on the device
-      </footer>
-    </main>
+    </dialog>
 
     <script src="/app.js"></script>
   </body>

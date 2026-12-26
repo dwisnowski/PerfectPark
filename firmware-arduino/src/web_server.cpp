@@ -22,6 +22,9 @@ String buildStatusJson() {
   doc["park_min_ft"] = parkSettingsMinFt();
   doc["park_max_ft"] = parkSettingsMaxFt();
   doc["park_target_ft"] = (parkSettingsMinFt() + parkSettingsMaxFt()) / 2.0f;
+  doc["color_too_close"] = parkSettingsColorHex(parkSettingsColorTooClose());
+  doc["color_park"] = parkSettingsColorHex(parkSettingsColorPark());
+  doc["color_clear"] = parkSettingsColorHex(parkSettingsColorClear());
   doc["updated_at"] = millis();
 
   if (managerRef) {
@@ -59,6 +62,9 @@ String buildSettingsJson() {
   doc["park_min_ft"] = parkSettingsMinFt();
   doc["park_max_ft"] = parkSettingsMaxFt();
   doc["detect_ft"] = cmToFeet(DETECT_CM);
+  doc["color_too_close"] = parkSettingsColorHex(parkSettingsColorTooClose());
+  doc["color_park"] = parkSettingsColorHex(parkSettingsColorPark());
+  doc["color_clear"] = parkSettingsColorHex(parkSettingsColorClear());
   String payload;
   serializeJson(doc, payload);
   return payload;
@@ -92,25 +98,67 @@ void handleApiSettingsPost(AsyncWebServerRequest *request, uint8_t *data, size_t
     return;
   }
 
-  if (!doc["park_min_ft"].is<float>() && !doc["park_min_ft"].is<double>()) {
-    request->send(400, "application/json", "{\"error\":\"park_min_ft required\"}");
+  const bool hasMin = doc["park_min_ft"].is<float>() || doc["park_min_ft"].is<double>() ||
+                      doc["park_min_ft"].is<int>();
+  const bool hasMax = doc["park_max_ft"].is<float>() || doc["park_max_ft"].is<double>() ||
+                      doc["park_max_ft"].is<int>();
+  const bool hasTooClose = doc["color_too_close"].is<const char *>();
+  const bool hasPark = doc["color_park"].is<const char *>();
+  const bool hasClear = doc["color_clear"].is<const char *>();
+
+  if (!hasMin && !hasMax && !hasTooClose && !hasPark && !hasClear) {
+    request->send(400, "application/json", "{\"error\":\"no settings provided\"}");
     return;
   }
-  if (!doc["park_max_ft"].is<float>() && !doc["park_max_ft"].is<double>()) {
-    request->send(400, "application/json", "{\"error\":\"park_max_ft required\"}");
+  if (hasMin != hasMax) {
+    request->send(400, "application/json", "{\"error\":\"park_min_ft and park_max_ft required together\"}");
     return;
   }
 
-  const float minFt = doc["park_min_ft"].as<float>();
-  const float maxFt = doc["park_max_ft"].as<float>();
   String error;
-  if (!parkSettingsSet(minFt, maxFt, &error)) {
-    JsonDocument errDoc;
-    errDoc["error"] = error;
-    String payload;
-    serializeJson(errDoc, payload);
-    request->send(400, "application/json", payload);
-    return;
+  if (hasMin && hasMax) {
+    const float minFt = doc["park_min_ft"].as<float>();
+    const float maxFt = doc["park_max_ft"].as<float>();
+    if (!parkSettingsSet(minFt, maxFt, &error)) {
+      JsonDocument errDoc;
+      errDoc["error"] = error;
+      String payload;
+      serializeJson(errDoc, payload);
+      request->send(400, "application/json", payload);
+      return;
+    }
+  }
+
+  if (hasTooClose || hasPark || hasClear) {
+    uint32_t tooClose = parkSettingsColorTooClose();
+    uint32_t park = parkSettingsColorPark();
+    uint32_t clear = parkSettingsColorClear();
+    if (hasTooClose &&
+        !parkSettingsParseHex(doc["color_too_close"].as<const char *>(), &tooClose, &error)) {
+      JsonDocument errDoc;
+      errDoc["error"] = error;
+      String payload;
+      serializeJson(errDoc, payload);
+      request->send(400, "application/json", payload);
+      return;
+    }
+    if (hasPark && !parkSettingsParseHex(doc["color_park"].as<const char *>(), &park, &error)) {
+      JsonDocument errDoc;
+      errDoc["error"] = error;
+      String payload;
+      serializeJson(errDoc, payload);
+      request->send(400, "application/json", payload);
+      return;
+    }
+    if (hasClear && !parkSettingsParseHex(doc["color_clear"].as<const char *>(), &clear, &error)) {
+      JsonDocument errDoc;
+      errDoc["error"] = error;
+      String payload;
+      serializeJson(errDoc, payload);
+      request->send(400, "application/json", payload);
+      return;
+    }
+    parkSettingsSetColors(tooClose, park, clear, &error);
   }
 
   request->send(200, "application/json", buildSettingsJson());
