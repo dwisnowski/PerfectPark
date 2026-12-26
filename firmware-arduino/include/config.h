@@ -26,7 +26,11 @@ struct SpotPinConfig {
   uint8_t echoPin;
 };
 
-#if SPOT_COUNT == 2
+#if SPOT_COUNT == 1
+constexpr SpotPinConfig SPOT_PINS[SPOT_COUNT] = {
+    {1, "Spot 1", 4, 6},
+};
+#elif SPOT_COUNT == 2
 constexpr SpotPinConfig SPOT_PINS[SPOT_COUNT] = {
     {1, "Spot 1", 4, 5},
     {2, "Spot 2", 6, 7},
@@ -38,7 +42,7 @@ constexpr SpotPinConfig SPOT_PINS[SPOT_COUNT] = {
     {3, "Spot 3", 15, 16},
 };
 #else
-#error "SPOT_COUNT must be 2 or 3 for the default pin map"
+#error "SPOT_COUNT must be 1, 2, or 3 for the default pin map"
 #endif
 
 enum class SpotState : uint8_t {

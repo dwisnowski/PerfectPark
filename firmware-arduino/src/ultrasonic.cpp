@@ -41,22 +41,10 @@ float UltrasonicSensor::readSingleCm() {
   delayMicroseconds(10);
   digitalWrite(trigPin_, LOW);
 
-  const uint32_t startWait = micros();
-  while (digitalRead(echoPin_) == LOW) {
-    if (micros() - startWait > SENSOR_TIMEOUT_US) {
-      return -1.0f;
-    }
+  const uint32_t durationUs = pulseIn(echoPin_, HIGH, SENSOR_TIMEOUT_US);
+  if (durationUs == 0) {
+    return -1.0f;
   }
-
-  const uint32_t pulseStart = micros();
-  while (digitalRead(echoPin_) == HIGH) {
-    if (micros() - pulseStart > SENSOR_TIMEOUT_US) {
-      return -1.0f;
-    }
-  }
-
-  const uint32_t pulseEnd = micros();
-  const uint32_t durationUs = pulseEnd - pulseStart;
 
   // HC-SR04 timing: distance (cm) ~= duration (us) / 58
   const float distanceCm = static_cast<float>(durationUs) / 58.0f;
