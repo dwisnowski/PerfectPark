@@ -1,5 +1,7 @@
 #include "parking_manager.h"
 
+#include "park_settings.h"
+
 SpotState ParkingManager::classifyDistance(float distanceCm, bool valid) {
   if (!valid) {
     return SpotState::Error;
@@ -7,10 +9,14 @@ SpotState ParkingManager::classifyDistance(float distanceCm, bool valid) {
   if (distanceCm > DETECT_CM) {
     return SpotState::Empty;
   }
-  if (distanceCm < PARKED_MIN_CM) {
+
+  const float minCm = parkSettingsMinFt() * 30.48f;
+  const float maxCm = parkSettingsMaxFt() * 30.48f;
+
+  if (distanceCm < minCm) {
     return SpotState::TooClose;
   }
-  if (distanceCm <= PARKED_MAX_CM) {
+  if (distanceCm <= maxCm) {
     return SpotState::Parked;
   }
   return SpotState::Approaching;
@@ -41,7 +47,9 @@ void ParkingManager::update() {
   lastSampleMs_ = nowMs;
 
   for (uint8_t i = 0; i < SPOT_COUNT; ++i) {
-    const float distanceCm = sensors_[i].readDistanceCm(SENSOR_SAMPLES);
+    const uint8_t samples =
+        readings_[i].state == SpotState::TooClose ? 1 : static_cast<uint8_t>(SENSOR_SAMPLES);
+    const float distanceCm = sensors_[i].readDistanceCm(samples);
     const bool valid = distanceCm > 0.0f;
     const SpotState state = classifyDistance(distanceCm, valid);
 

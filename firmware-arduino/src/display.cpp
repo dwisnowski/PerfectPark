@@ -2,6 +2,8 @@
 
 #include <Arduino_GFX_Library.h>
 
+#include "config.h"
+
 namespace {
 
 // Waveshare ESP32-S3-Touch-LCD-1.47 (JD9853). Same pins/init as the CSI radar firmware.
@@ -28,6 +30,14 @@ Arduino_GFX *display =
                        LCD_WIDTH, LCD_HEIGHT, LCD_COL_OFFSET, LCD_ROW_OFFSET,
                        LCD_COL_OFFSET, LCD_ROW_OFFSET);
 bool displayReady = false;
+
+struct DistanceDisplayCache {
+  float distanceFt = -1.0f;
+  float parkMinFt = 2.0f;
+  float parkMaxFt = 3.0f;
+  bool valid = false;
+  bool flashing = false;
+} distanceDisplayCache;
 
 void lcdRegInit() {
   static const uint8_t init_operations[] = {
@@ -217,4 +227,75 @@ void showWifiConnected(const char *ssid, const IPAddress &ip) {
 
   printLine("You can close WiFi", 224);
   printLine("settings now.", 240);
+}
+
+void serviceDistanceDisplayFlash() {
+  if (!displayReady || !distanceDisplayCache.flashing) {
+    return;
+  }
+
+  updateDistanceDisplay(distanceDisplayCache.distanceFt, distanceDisplayCache.valid,
+                        distanceDisplayCache.parkMinFt, distanceDisplayCache.parkMaxFt);
+}
+
+void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float parkMaxFt) {
+  if (!displayReady) {
+    return;
+  }
+
+  constexpr uint16_t GREEN_BG = RGB565(0, 180, 70);
+  constexpr uint16_t RED_BG = RGB565(210, 24, 24);
+
+  uint16_t background = BACKGROUND_COLOR;
+  uint16_t textColor = RGB565_WHITE;
+  const char *label = "No reading";
+  const bool flashing = valid && distanceFt < parkMinFt;
+  uint32_t flashPhase = 0;
+
+  distanceDisplayCache.distanceFt = distanceFt;
+  distanceDisplayCache.parkMinFt = parkMinFt;
+  distanceDisplayCache.parkMaxFt = parkMaxFt;
+  distanceDisplayCache.valid = valid;
+  distanceDisplayCache.flashing = flashing;
+
+  if (valid) {
+    if (distanceFt > parkMaxFt) {
+      background = GREEN_BG;
+      label = "Clear";
+    } else if (distanceFt >= parkMinFt) {
+      background = RED_BG;
+      label = "Park zone";
+    } else {
+      flashPhase = millis() / DISPLAY_FLASH_HALF_PERIOD_MS;
+      const bool flashOn = (flashPhase % 2) == 0;
+      background = flashOn ? RED_BG : RGB565_BLACK;
+      label = "Too close";
+    }
+  }
+
+  static uint16_t lastBackground = 0xFFFF;
+  static int lastTenths = -9999;
+  static bool lastValid = false;
+  static uint32_t lastFlashPhase = 999;
+  const int tenths = valid ? static_cast<int>(distanceFt * 10.0f + 0.5f) : -1;
+  if (!flashing && background == lastBackground && tenths == lastTenths && valid == lastValid) {
+    return;
+  }
+  if (flashing && background == lastBackground && tenths == lastTenths && valid == lastValid &&
+      flashPhase == lastFlashPhase) {
+    return;
+  }
+  lastBackground = background;
+  lastTenths = tenths;
+  lastValid = valid;
+  lastFlashPhase = flashPhase;
+
+  display->fillScreen(background);
+  printLine("PerfectPark", 24, 2, textColor);
+  printLine(label, 120, 2, textColor);
+  if (valid) {
+    char distanceText[16];
+    snprintf(distanceText, sizeof(distanceText), "%.1f ft", distanceFt);
+    printLine(distanceText, 170, 3, textColor);
+  }
 }

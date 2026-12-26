@@ -6,6 +6,7 @@
 #include <WiFi.h>
 
 #include "ota_update.h"
+#include "park_settings.h"
 
 namespace {
 
@@ -18,7 +19,9 @@ String buildStatusJson() {
   doc["version"] = "1.0.0";
   doc["spot_count"] = managerRef ? managerRef->spotCount() : 0;
   doc["detect_ft"] = cmToFeet(DETECT_CM);
-  doc["park_target_ft"] = cmToFeet((PARKED_MIN_CM + PARKED_MAX_CM) / 2.0f);
+  doc["park_min_ft"] = parkSettingsMinFt();
+  doc["park_max_ft"] = parkSettingsMaxFt();
+  doc["park_target_ft"] = (parkSettingsMinFt() + parkSettingsMaxFt()) / 2.0f;
   doc["updated_at"] = millis();
 
   if (managerRef) {
@@ -51,6 +54,68 @@ void handleApiStatus(AsyncWebServerRequest *request) {
   request->send(200, "application/json", buildStatusJson());
 }
 
+String buildSettingsJson() {
+  JsonDocument doc;
+  doc["park_min_ft"] = parkSettingsMinFt();
+  doc["park_max_ft"] = parkSettingsMaxFt();
+  doc["detect_ft"] = cmToFeet(DETECT_CM);
+  String payload;
+  serializeJson(doc, payload);
+  return payload;
+}
+
+void handleApiSettingsGet(AsyncWebServerRequest *request) {
+  request->send(200, "application/json", buildSettingsJson());
+}
+
+void handleApiSettingsPost(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index,
+                           size_t total) {
+  static String body;
+
+  if (index == 0) {
+    body = "";
+    body.reserve(total);
+  }
+
+  for (size_t i = 0; i < len; ++i) {
+    body += static_cast<char>(data[i]);
+  }
+
+  if (index + len < total) {
+    return;
+  }
+
+  JsonDocument doc;
+  const DeserializationError err = deserializeJson(doc, body);
+  if (err) {
+    request->send(400, "application/json", "{\"error\":\"invalid json\"}");
+    return;
+  }
+
+  if (!doc["park_min_ft"].is<float>() && !doc["park_min_ft"].is<double>()) {
+    request->send(400, "application/json", "{\"error\":\"park_min_ft required\"}");
+    return;
+  }
+  if (!doc["park_max_ft"].is<float>() && !doc["park_max_ft"].is<double>()) {
+    request->send(400, "application/json", "{\"error\":\"park_max_ft required\"}");
+    return;
+  }
+
+  const float minFt = doc["park_min_ft"].as<float>();
+  const float maxFt = doc["park_max_ft"].as<float>();
+  String error;
+  if (!parkSettingsSet(minFt, maxFt, &error)) {
+    JsonDocument errDoc;
+    errDoc["error"] = error;
+    String payload;
+    serializeJson(errDoc, payload);
+    request->send(400, "application/json", payload);
+    return;
+  }
+
+  request->send(200, "application/json", buildSettingsJson());
+}
+
 void handleNotFound(AsyncWebServerRequest *request) {
   if (request->method() == HTTP_OPTIONS) {
     request->send(200);
@@ -77,6 +142,14 @@ void startWebServer(ParkingManager &manager) {
   }
 
   server.on("/api/status", HTTP_GET, handleApiStatus);
+  server.on("/api/settings", HTTP_GET, handleApiSettingsGet);
+  server.on(
+      "/api/settings", HTTP_POST,
+      [](AsyncWebServerRequest *request) {},
+      nullptr,
+      [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+        handleApiSettingsPost(request, data, len, index, total);
+      });
   registerOtaHttpRoutes(server);
 
   server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html").setCacheControl("max-age=600");

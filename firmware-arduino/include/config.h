@@ -12,6 +12,9 @@ constexpr float DETECT_CM = 213.0f;
 constexpr float PARKED_MIN_CM = 76.0f;   // 2.5 ft
 constexpr float PARKED_MAX_CM = 107.0f;  // 3.5 ft
 
+// Half-period of the "too close" flash (web mockup uses 0.4s full cycle).
+constexpr uint32_t DISPLAY_FLASH_HALF_PERIOD_MS = 200;
+
 constexpr uint32_t SENSOR_SAMPLE_INTERVAL_MS = 200;
 constexpr uint32_t SENSOR_SAMPLES = 5;
 constexpr uint32_t SENSOR_TIMEOUT_US = 30000;

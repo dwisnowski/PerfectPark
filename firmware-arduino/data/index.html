@@ -19,6 +19,96 @@
         </div>
       </header>
 
+      <section class="park-zone-panel" aria-labelledby="park-zone-title">
+        <div class="park-zone-heading">
+          <div>
+            <p class="eyebrow">Configuration</p>
+            <h2 id="park-zone-title">Sweet spot</h2>
+            <p class="park-zone-helper">
+              Set the two distances that drive the ESP32 display and the park zone.
+            </p>
+          </div>
+          <span id="zone-save-status" class="badge zone-save-badge" role="status" hidden></span>
+        </div>
+
+        <div class="zone-config">
+          <div class="zone-slider-col">
+            <div class="zone-readout zone-readout-far">
+              <span class="zone-readout-label">Far</span>
+              <span class="zone-readout-value">
+                <output id="park-max-out" for="park-max">3.0</output>
+                <span class="zone-readout-unit">ft</span>
+              </span>
+            </div>
+            <div class="zone-bar-wrap">
+              <div class="zone-bar" id="zone-bar">
+                <div class="zone-rail">
+                  <div class="zone-track">
+                    <div class="zone-band zone-band-close" id="zone-band-close"></div>
+                    <div class="zone-band zone-band-park" id="zone-fill"></div>
+                    <div class="zone-band zone-band-clear" id="zone-band-clear"></div>
+                  </div>
+                  <div class="zone-marker" id="zone-marker" hidden>
+                    <span class="zone-marker-tick"></span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  id="park-min"
+                  class="zone-thumb zone-thumb-min"
+                  min="0.5"
+                  max="7"
+                  step="0.1"
+                  value="2"
+                  aria-label="Near limit in feet"
+                />
+                <input
+                  type="range"
+                  id="park-max"
+                  class="zone-thumb zone-thumb-max"
+                  min="0.5"
+                  max="7"
+                  step="0.1"
+                  value="3"
+                  aria-label="Far limit in feet"
+                />
+              </div>
+            </div>
+            <div class="zone-readout zone-readout-near">
+              <span class="zone-readout-label">Near</span>
+              <span class="zone-readout-value">
+                <output id="park-min-out" for="park-min">2.0</output>
+                <span class="zone-readout-unit">ft</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="zone-insights" aria-label="Display meaning">
+            <article class="insight-card insight-card-close">
+              <div class="mini-board mini-board-flash" aria-hidden="true"></div>
+              <div class="insight-copy">
+                <h3>Too close</h3>
+                <p class="insight-range" id="insight-too-close"></p>
+              </div>
+            </article>
+            <article class="insight-card insight-card-park">
+              <div class="mini-board mini-board-red" aria-hidden="true"></div>
+              <div class="insight-copy">
+                <h3>Park zone</h3>
+                <p class="insight-range" id="insight-park-zone"></p>
+              </div>
+            </article>
+            <article class="insight-card insight-card-clear">
+              <div class="mini-board mini-board-green" aria-hidden="true"></div>
+              <div class="insight-copy">
+                <h3>Clear</h3>
+                <p class="insight-range" id="insight-clear"></p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section class="summary" id="summary">
         <div class="summary-card">
           <span class="summary-label">Occupied</span>
@@ -67,7 +157,7 @@
       </section>
 
       <footer class="footer muted">
-        Auto-refreshes every 2 seconds · Target park distance ~3 ft
+        Auto-refreshes every 2 seconds · Sweet spot limits are saved on the device
       </footer>
     </main>
 

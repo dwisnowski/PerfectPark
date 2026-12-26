@@ -8,6 +8,7 @@
 #include "display.h"
 #include "secrets.h"
 #include "ota_update.h"
+#include "park_settings.h"
 #include "parking_manager.h"
 #include "web_server.h"
 
@@ -96,6 +97,7 @@ void setup() {
 
   Serial.println();
   Serial.println("PerfectPark v1 starting");
+  parkSettingsBegin();
   beginDisplay();
 
   parkingManager.begin();
@@ -110,5 +112,20 @@ void setup() {
 
 void loop() {
   serviceOtaUpdates();
+  serviceDistanceDisplayFlash();
   parkingManager.update();
+
+  float distanceFt = -1.0f;
+  bool valid = false;
+  for (uint8_t i = 0; i < parkingManager.spotCount(); ++i) {
+    const SpotReading &reading = parkingManager.reading(i);
+    if (!reading.valid) {
+      continue;
+    }
+    if (!valid || reading.distanceFt < distanceFt) {
+      distanceFt = reading.distanceFt;
+      valid = true;
+    }
+  }
+  updateDistanceDisplay(distanceFt, valid, parkSettingsMinFt(), parkSettingsMaxFt());
 }
