@@ -22,6 +22,16 @@ constexpr uint32_t SENSOR_MIN_INTERVAL_MS = 60;
 
 constexpr char WIFI_PORTAL_NAME[] = "PerfectPark-Setup";
 
+// Waveshare ESP32-S3-Touch-LCD-1.47 (display + touch on board)
+constexpr int LCD_WIDTH = 172;
+constexpr int LCD_HEIGHT = 320;
+constexpr int TOUCH_PIN_SDA = 42;
+constexpr int TOUCH_PIN_SCL = 41;
+constexpr int TOUCH_PIN_RST = 47;
+constexpr int TOUCH_PIN_INT = 48;
+constexpr uint8_t TOUCH_I2C_ADDR = 0x63;
+constexpr uint8_t TOUCH_REG_DATA = 0x01;
+
 struct SpotPinConfig {
   uint8_t id;
   const char *label;

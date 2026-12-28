@@ -14,8 +14,6 @@ constexpr int LCD_PIN_SCK = 38;
 constexpr int LCD_PIN_MOSI = 39;
 constexpr int LCD_PIN_RST = 40;
 constexpr int LCD_PIN_BL = 46;
-constexpr int LCD_WIDTH = 172;
-constexpr int LCD_HEIGHT = 320;
 constexpr int LCD_COL_OFFSET = 34;
 constexpr int LCD_ROW_OFFSET = 0;
 
@@ -38,7 +36,44 @@ struct DistanceDisplayCache {
   float parkMaxFt = 3.0f;
   bool valid = false;
   bool flashing = false;
+  bool showNoWifiControl = false;
 } distanceDisplayCache;
+
+static uint16_t lastBackground = 0xFFFF;
+static int lastTenths = -9999;
+static bool lastValid = false;
+static uint32_t lastFlashPhase = 999;
+static uint32_t lastActiveRgb = 0xFFFFFFFF;
+static uint16_t lastTextColor = 0xFFFF;
+static bool lastShowNoWifiControl = false;
+
+void resetDistanceDisplayCache() {
+  lastBackground = 0xFFFF;
+  lastTenths = -9999;
+  lastValid = false;
+  lastFlashPhase = 999;
+  lastActiveRgb = 0xFFFFFFFF;
+  lastTextColor = 0xFFFF;
+  lastShowNoWifiControl = false;
+}
+
+void drawNoWifiControl(uint16_t textColor) {
+  constexpr int16_t btnX = 20;
+  constexpr int16_t btnY = 278;
+  constexpr int16_t btnW = 132;
+  constexpr int16_t btnH = 28;
+  const uint16_t fill = RGB565(40, 40, 48);
+  const uint16_t border = RGB565(255, 90, 90);
+  const uint16_t labelColor = RGB565(255, 120, 120);
+
+  display->fillRoundRect(btnX, btnY, btnW, btnH, 6, fill);
+  display->drawRoundRect(btnX, btnY, btnW, btnH, 6, border);
+  display->setCursor(btnX + 28, btnY + 8);
+  display->setTextSize(1);
+  display->setTextColor(labelColor);
+  display->print("No WiFi");
+  (void)textColor;
+}
 
 void lcdRegInit() {
   static const uint8_t init_operations[] = {
@@ -208,7 +243,8 @@ void showWifiSetupInstructions() {
   printLine("If no page appears,", 236);
   printLine("open 192.168.4.1", 252, 1, ACCENT_COLOR);
 
-  printLine("Waiting for setup...", 290, 1, HEADING_COLOR);
+  printLine("Tap screen when done", 268, 1, ACCENT_COLOR);
+  printLine("or for parking view.", 284, 1, ACCENT_COLOR);
 }
 
 void showWifiConnected(const char *ssid, const IPAddress &ip) {
@@ -254,7 +290,12 @@ uint16_t contrastTextColor(uint32_t rgb) {
   return luminance > 150 ? RGB565_BLACK : RGB565_WHITE;
 }
 
-void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float parkMaxFt) {
+void requestDistanceDisplayRedraw() {
+  resetDistanceDisplayCache();
+}
+
+void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float parkMaxFt,
+                           bool showNoWifiControl) {
   if (!displayReady) {
     return;
   }
@@ -275,6 +316,7 @@ void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float 
   distanceDisplayCache.parkMaxFt = parkMaxFt;
   distanceDisplayCache.valid = valid;
   distanceDisplayCache.flashing = flashing;
+  distanceDisplayCache.showNoWifiControl = showNoWifiControl;
 
   if (valid) {
     if (distanceFt > parkMaxFt) {
@@ -297,19 +339,15 @@ void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float 
     }
   }
 
-  static uint16_t lastBackground = 0xFFFF;
-  static int lastTenths = -9999;
-  static bool lastValid = false;
-  static uint32_t lastFlashPhase = 999;
-  static uint32_t lastActiveRgb = 0xFFFFFFFF;
-  static uint16_t lastTextColor = 0xFFFF;
   const int tenths = valid ? static_cast<int>(distanceFt * 10.0f + 0.5f) : -1;
   if (!flashing && background == lastBackground && tenths == lastTenths && valid == lastValid &&
-      activeRgb == lastActiveRgb && textColor == lastTextColor) {
+      activeRgb == lastActiveRgb && textColor == lastTextColor &&
+      showNoWifiControl == lastShowNoWifiControl) {
     return;
   }
   if (flashing && background == lastBackground && tenths == lastTenths && valid == lastValid &&
-      flashPhase == lastFlashPhase && activeRgb == lastActiveRgb && textColor == lastTextColor) {
+      flashPhase == lastFlashPhase && activeRgb == lastActiveRgb && textColor == lastTextColor &&
+      showNoWifiControl == lastShowNoWifiControl) {
     return;
   }
   lastBackground = background;
@@ -318,6 +356,7 @@ void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float 
   lastFlashPhase = flashPhase;
   lastActiveRgb = activeRgb;
   lastTextColor = textColor;
+  lastShowNoWifiControl = showNoWifiControl;
 
   display->fillScreen(background);
   printLine("PerfectPark", 24, 2, textColor);
@@ -326,5 +365,8 @@ void updateDistanceDisplay(float distanceFt, bool valid, float parkMinFt, float 
     char distanceText[16];
     snprintf(distanceText, sizeof(distanceText), "%.1f ft", distanceFt);
     printLine(distanceText, 170, 3, textColor);
+  }
+  if (showNoWifiControl) {
+    drawNoWifiControl(textColor);
   }
 }

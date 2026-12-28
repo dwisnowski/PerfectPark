@@ -10,6 +10,7 @@
 #include "ota_update.h"
 #include "park_settings.h"
 #include "parking_manager.h"
+#include "touch.h"
 #include "web_server.h"
 
 ParkingManager parkingManager;
@@ -17,18 +18,48 @@ bool wifiJustConfigured = false;
 
 namespace {
 
-bool secretsWifiConfigured() {
-  return WIFI_SSID[0] != '\0' && std::strcmp(WIFI_SSID, "CHANGE_ME") != 0;
+enum class DisplayMode : uint8_t { Main, WifiSetup };
+
+WiFiManager wifiManager;
+DisplayMode displayMode = DisplayMode::Main;
+bool configPortalRunning = false;
+
+#ifndef WIFI_SSID_2
+#define WIFI_SSID_2 ""
+#endif
+#ifndef WIFI_PASS_2
+#define WIFI_PASS_2 ""
+#endif
+#ifndef WIFI_SSID_3
+#define WIFI_SSID_3 ""
+#endif
+#ifndef WIFI_PASS_3
+#define WIFI_PASS_3 ""
+#endif
+
+struct WifiCredential {
+  const char *ssid;
+  const char *pass;
+};
+
+bool isUsableWifiSsid(const char *ssid) {
+  return ssid != nullptr && ssid[0] != '\0' && std::strcmp(ssid, "CHANGE_ME") != 0;
 }
 
-bool trySecretsWifi(unsigned long timeoutMs) {
-  if (!secretsWifiConfigured()) {
-    return false;
-  }
+bool secretsWifiConfigured() {
+  return isUsableWifiSsid(WIFI_SSID) || isUsableWifiSsid(WIFI_SSID_2) ||
+         isUsableWifiSsid(WIFI_SSID_3);
+}
 
-  Serial.printf("Trying WiFi from secrets.h: %s\n", WIFI_SSID);
+bool isWifiConnected() {
+  return WiFi.status() == WL_CONNECTED;
+}
+
+bool tryOneWifi(const char *ssid, const char *pass, unsigned long timeoutMs) {
+  WiFi.disconnect(true);
+  delay(100);
   WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  WiFi.begin(ssid, pass);
 
   const uint32_t startMs = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - startMs < timeoutMs) {
@@ -41,82 +72,101 @@ bool trySecretsWifi(unsigned long timeoutMs) {
     return true;
   }
 
-  Serial.println("secrets.h WiFi unavailable; opening setup portal...");
+  Serial.printf("Could not join \"%s\".\n", ssid);
   WiFi.disconnect(true);
   delay(100);
   return false;
 }
 
-}  // namespace
+bool trySecretsWifi(unsigned long timeoutMsPerNetwork) {
+  const WifiCredential credentials[] = {
+      {WIFI_SSID, WIFI_PASS},
+      {WIFI_SSID_2, WIFI_PASS_2},
+      {WIFI_SSID_3, WIFI_PASS_3},
+  };
 
-void connectWifi() {
-  showBootStatus("Connecting WiFi...");
+  if (!secretsWifiConfigured()) {
+    return false;
+  }
 
-  // WiFiManager's captive portal binds port 80 and does not release it cleanly on
-  // ESP32. After a portal session, reboot so AsyncWebServer can bind successfully.
+  for (const WifiCredential &cred : credentials) {
+    if (!isUsableWifiSsid(cred.ssid)) {
+      continue;
+    }
+    Serial.printf("Trying WiFi from secrets.h: %s\n", cred.ssid);
+    if (tryOneWifi(cred.ssid, cred.pass, timeoutMsPerNetwork)) {
+      return true;
+    }
+  }
+
+  Serial.println("No secrets.h networks available.");
+  return false;
+}
+
+void configureWifiManager() {
   wifiJustConfigured = false;
-
-  WiFiManager wifiManager;
-  wifiManager.setConfigPortalBlocking(true);
+  wifiManager.setConfigPortalBlocking(false);
   wifiManager.setConnectTimeout(20);
   wifiManager.setConnectRetries(2);
   wifiManager.setCaptivePortalEnable(true);
   wifiManager.setTitle("PerfectPark WiFi Setup");
+  wifiManager.setConfigPortalTimeout(0);
   wifiManager.setSaveConfigCallback([]() { wifiJustConfigured = true; });
+}
 
-  if (!trySecretsWifi(20000)) {
-    if (!secretsWifiConfigured()) {
-      Serial.println("No secrets.h WiFi configured; captive portal if needed...");
-    }
+void showMainParkingUi() {
+  displayMode = DisplayMode::Main;
+  requestDistanceDisplayRedraw();
+}
 
-    Serial.println("Starting WiFiManager portal if needed...");
-    showWifiSetupInstructions();
-    if (!wifiManager.autoConnect(WIFI_PORTAL_NAME)) {
-      Serial.println("WiFi connection failed, restarting...");
-      delay(2000);
-      ESP.restart();
-    }
-
-    if (wifiJustConfigured) {
-      Serial.println("WiFi saved; restarting so the web server can bind port 80...");
-      delay(500);
-      ESP.restart();
-    }
+void beginWifiSetupPortal() {
+  if (configPortalRunning) {
+    return;
   }
 
-  Serial.print("Connected to WiFi: ");
-  Serial.println(WiFi.SSID());
-  Serial.print("IP address: ");
-  Serial.println(WiFi.localIP());
-  showWifiConnected(WiFi.SSID().c_str(), WiFi.localIP());
+  Serial.println("Opening WiFi setup portal...");
+  displayMode = DisplayMode::WifiSetup;
+  showWifiSetupInstructions();
+  wifiManager.startConfigPortal(WIFI_PORTAL_NAME);
+  configPortalRunning = true;
 }
 
-void setup() {
-  Serial.begin(115200);
+void endWifiSetupPortal() {
+  if (!configPortalRunning) {
+    return;
+  }
+
+  Serial.println("Closing WiFi setup portal.");
+  wifiManager.stopConfigPortal();
+  configPortalRunning = false;
+  showMainParkingUi();
+}
+
+void toggleWifiSetup() {
+  if (isWifiConnected()) {
+    return;
+  }
+
+  if (displayMode == DisplayMode::WifiSetup) {
+    endWifiSetupPortal();
+  } else {
+    beginWifiSetupPortal();
+  }
+}
+
+void handleSavedWifiRestart() {
+  if (!wifiJustConfigured) {
+    return;
+  }
+
+  Serial.println("WiFi saved; restarting so the web server can bind port 80...");
   delay(500);
-
-  Serial.println();
-  Serial.println("PerfectPark v1 starting");
-  parkSettingsBegin();
-  beginDisplay();
-
-  parkingManager.begin();
-  connectWifi();
-  startWebServer(parkingManager);
-  beginOtaUpdates();
-
-  Serial.printf("Monitoring %u parking spot(s)\n", parkingManager.spotCount());
-  Serial.printf("Detect range: %.1f ft, park target: ~%.1f ft\n", cmToFeet(DETECT_CM),
-                cmToFeet((PARKED_MIN_CM + PARKED_MAX_CM) / 2.0f));
+  ESP.restart();
 }
 
-void loop() {
-  serviceOtaUpdates();
-  serviceDistanceDisplayFlash();
-  parkingManager.update();
-
+float nearestSpotDistanceFt(bool &valid) {
   float distanceFt = -1.0f;
-  bool valid = false;
+  valid = false;
   for (uint8_t i = 0; i < parkingManager.spotCount(); ++i) {
     const SpotReading &reading = parkingManager.reading(i);
     if (!reading.valid) {
@@ -127,5 +177,80 @@ void loop() {
       valid = true;
     }
   }
-  updateDistanceDisplay(distanceFt, valid, parkSettingsMinFt(), parkSettingsMaxFt());
+  return distanceFt;
+}
+
+void updateMainDisplay() {
+  bool valid = false;
+  const float distanceFt = nearestSpotDistanceFt(valid);
+  const bool showNoWifi = !isWifiConnected();
+  updateDistanceDisplay(distanceFt, valid, parkSettingsMinFt(), parkSettingsMaxFt(), showNoWifi);
+}
+
+}  // namespace
+
+void connectWifi() {
+  showBootStatus("Connecting WiFi...");
+  configureWifiManager();
+
+  if (trySecretsWifi(20000)) {
+    Serial.print("Connected to WiFi: ");
+    Serial.println(WiFi.SSID());
+    Serial.print("IP address: ");
+    Serial.println(WiFi.localIP());
+    showMainParkingUi();
+    return;
+  }
+
+  if (!secretsWifiConfigured()) {
+    Serial.println("No secrets.h WiFi configured.");
+  }
+
+  Serial.println("Parking UI active without WiFi. Tap the screen for WiFi setup.");
+  showMainParkingUi();
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+
+  Serial.println();
+  Serial.println("PerfectPark v1 starting");
+  parkSettingsBegin();
+  beginDisplay();
+  touchBegin();
+
+  parkingManager.begin();
+  connectWifi();
+
+  if (isWifiConnected()) {
+    startWebServer(parkingManager);
+    beginOtaUpdates();
+  }
+
+  Serial.printf("Monitoring %u parking spot(s)\n", parkingManager.spotCount());
+  Serial.printf("Detect range: %.1f ft, park target: ~%.1f ft\n", cmToFeet(DETECT_CM),
+                cmToFeet((PARKED_MIN_CM + PARKED_MAX_CM) / 2.0f));
+}
+
+void loop() {
+  touchUpdate();
+  if (touchState().tapped) {
+    toggleWifiSetup();
+  }
+
+  if (configPortalRunning) {
+    const bool connected = wifiManager.process();
+    if (connected || wifiJustConfigured) {
+      handleSavedWifiRestart();
+    }
+  }
+
+  serviceOtaUpdates();
+  serviceDistanceDisplayFlash();
+  parkingManager.update();
+
+  if (displayMode == DisplayMode::Main) {
+    updateMainDisplay();
+  }
 }
